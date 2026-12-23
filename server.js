@@ -34,8 +34,8 @@ const isAdmin = (req) => {
 };
 const uid = (req) => /(?:^|;\s*)voter=([\w-]{22})(?:;|$)/.exec(req.headers.cookie || '')?.[1];
 
-const types = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8' };
-const files = { '/': 'vote.html', '/screen': 'screen.html', '/admin': 'admin.html', '/style.css': 'style.css', '/qr.js': 'qr.js', '/scene.js': 'scene.js' };
+const types = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', woff2: 'font/woff2' };
+const files = { '/': 'vote.html', '/screen': 'screen.html', '/admin': 'admin.html', '/style.css': 'style.css', '/qr.js': 'qr.js', '/scene.js': 'scene.js', '/cyr.woff2': 'cyr.woff2', '/lat.woff2': 'lat.woff2' };
 const LOGO = path.join(DIR, 'logo');
 // Тип определяем по содержимому, а не по имени файла
 function kind(b) {
