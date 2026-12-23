@@ -1,0 +1,108 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Голосование: ведущий</title><link rel="stylesheet" href="/style.css">
+<style>
+body.live{overflow:hidden auto}
+#stage{height:100vh;display:grid;grid-template-columns:minmax(0,1fr) 27vw;gap:3vw;padding:0 2.4vw 0 4vw}
+#left{display:flex;flex-direction:column;padding-top:7vh}
+h1{font-size:clamp(32px,4.4vw,92px);max-width:44vw}
+#status{font-size:clamp(17px,1.7vw,34px);margin-top:1.4vh;max-width:42vw}
+#cols{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.6vw}
+.col{display:flex;flex-direction:column;justify-content:flex-end;min-height:0;align-items:center}
+.n{font-size:clamp(30px,4.6vw,96px);line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 2px 18px #00343a66}
+.p{font-weight:700;font-size:clamp(14px,1.35vw,28px);margin:.4vh 0 1.4vh;text-shadow:0 1px 10px #00343a99}
+.flake{width:4.6vw;margin-bottom:2.4vh;animation:spin 24s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.box{width:100%;flex:none;border-radius:1.5vw 1.5vw 0 0;transition:height 1.2s cubic-bezier(.2,.8,.2,1),background .6s;padding:0 1vw 3.4vh;display:flex;align-items:flex-end;justify-content:center;color:var(--ink);background:linear-gradient(#fff,#d5f3f4);box-shadow:0 0 50px #00343a33}
+.box h2{text-align:center;font-size:clamp(14px,1.6vw,34px);overflow-wrap:anywhere}
+.star{width:3.2vw;margin-bottom:1vh;display:none}
+.win .star{display:block}.win .n{color:var(--gold)}
+.lost .box{background:linear-gradient(#a9e4e6,#8fd8db)}
+.win .box{background:#fff}
+aside{align-self:center;background:#fff;color:var(--ink);border-radius:2.2vw;display:flex;flex-direction:column;align-items:center;gap:2vh;padding:4vh 2vw 3.4vh;text-align:center;box-shadow:0 30px 80px #00343a55}
+aside h2{font-size:clamp(18px,1.75vw,38px)}
+aside .logo{font-size:2.1vw}aside .logo img{height:auto;width:15vw;max-height:9vh}
+#qr{width:min(21vw,46vh)}#qr svg{width:100%;height:auto;display:block}#qr path{fill:var(--ink)}
+#url{font-size:clamp(12px,1.05vw,24px);overflow-wrap:anywhere}
+#cnt{display:flex;align-items:baseline;gap:.6vw;font-size:clamp(14px,1.3vw,28px)}
+#tot{font-size:clamp(26px,3vw,64px);font-variant-numeric:tabular-nums}
+#bar{position:fixed;right:2.4vw;top:1.6vh;z-index:4;display:flex;gap:8px;padding:7px;border-radius:20px;background:#00343ae6;box-shadow:0 10px 30px #00343a66;transition:opacity .4s}
+#bar button{min-height:44px;padding:6px 16px;font-size:15px;background:none;color:#fff;border-radius:14px}
+#bar .go{background:var(--brand);color:var(--ink)}
+#bar.idle:not(:focus-within){opacity:0}
+.quiet{cursor:none}
+#setup{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 16px;height:auto}
+#setup form{width:min(560px,100%);background:#fff;color:var(--ink);border-radius:28px;padding:clamp(22px,4vw,36px);display:grid;gap:14px;box-shadow:0 30px 80px #00343a66}
+#setup .logo img{height:44px}
+#setup h1{font-size:clamp(26px,4vw,34px);max-width:none;margin-top:6px}
+label{display:grid;gap:4px;font-size:15px}
+#setup input:not([type=checkbox]){width:100%;min-height:48px;border:1.5px solid #7fb4b8;border-radius:14px;padding:8px 14px;background:#fff;font-size:17px;font-weight:600}
+#inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.chk{display:flex;align-items:center;gap:10px}.chk input{width:22px;height:22px;accent-color:var(--ink);flex:none}
+#start,#enter{background:var(--brand);min-height:62px;font-size:20px}
+.err{color:#a3140a;font-weight:700}
+#net{position:fixed;left:16px;bottom:16px;z-index:5;background:#fff;color:#a3140a;padding:8px 14px;border-radius:12px;font-weight:700}
+@media(max-aspect-ratio:1/1){#stage{display:block;height:auto;padding:28px 18px 0}h1,#status{max-width:none}#left{padding:0}#cols{height:54vh;flex:none}.box{border-radius:14px 14px 0 0;padding-bottom:14px}.box h2{font-size:13px}.flake,.star{width:34px}aside{border-radius:24px;padding:24px;margin:0 0 150px}aside .logo img{width:180px!important}#qr{width:70vw}#bar{left:12px;right:12px;top:auto;bottom:12px;display:grid;grid-template-columns:1fr 1fr}#bar .go{grid-column:1/-1}#bar button{padding:6px 8px}}
+</style>
+<body>
+<main id="setup" hidden>
+<form id="login" hidden><div class="logo"><img src="/logo.png" alt="Green SM"></div><h1>Вход для ведущего</h1><label>Ключ<input id="key" type="password" autocomplete="off"></label><p class="err" id="lerr" role="alert" hidden>Ключ не подошёл.</p><button id="enter">Войти</button><p>Хотите проголосовать? <a href="/vote" style="color:inherit">Открыть голосование</a></p></form>
+<form id="form" hidden><div class="logo"><img src="/logo.png" alt="Green SM"></div><h1 id="fh">Кто сегодня выступает?</h1><label>Название конкурса<input id="t" maxlength="60" autocomplete="off"></label><div id="inputs"></div><label class="chk"><input type="checkbox" id="livec">Показывать счёт сразу, а не в финале</label><p class="err" id="ferr" role="alert" hidden></p><button id="start">Запустить голосование</button><p id="hint">Откроется экран с QR-кодом. Кнопки управления появятся, если подвигать мышкой.</p></form>
+</main>
+<main id="stage" hidden><section id="left"><h1 id="title"></h1><p id="status" role="status"></p><div id="cols"></div></section>
+<aside><div class="logo"><img src="/logo.png" alt="Green SM"></div><h2 id="cta"></h2><div id="qr"></div><p id="url"></p><div id="cnt"><span class="big" id="tot">0</span><span id="totw">голосов</span></div></aside></main>
+<nav id="bar" aria-label="Управление" hidden></nav><p id="net" role="alert" hidden>Нет связи с сервером</p>
+<script src="/scene.js"></script><script src="/qr.js"></script><script>
+const $=id=>document.getElementById(id);
+const local=/^(localhost|127\.)/.test(location.hostname),voteUrl=location.origin+'/vote';
+const q=qrcode(0,'M');q.addData(voteUrl);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:8,scalable:true});
+$('url').textContent=local?'С localhost телефоны не зайдут: откройте сайт по публичному адресу':location.host+'/vote';
+const word=n=>{const a=n%10,b=n%100;return a===1&&b!==11?'голос':a>1&&a<5&&(b<12||b>14)?'голоса':'голосов'};
+const flake=`<svg class="flake" viewBox="-50 -50 100 100" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" aria-hidden="true">${[0,60,120,180,240,300].map(a=>`<path transform="rotate(${a})" d="M0 0V-44M0 -18L-10 -28M0 -18L10 -28M0 -31L-8 -39M0 -31L8 -39"/>`).join('')}</svg>`,star='<svg class="star" viewBox="-20 -20 40 40" aria-hidden="true"><path d="M0 -20Q2.5 -2.5 20 0Q2.5 2.5 0 20Q-2.5 2.5 -20 0Q-2.5 -2.5 0 -20Z" fill="#ffca00"/></svg>';
+const cols=[0,1,2,3].map(i=>{const c=document.createElement('div');c.className='col';c.innerHTML=star+flake+'<div class="n big"></div><div class="p"></div><div class="box"><h2></h2></div>';$('cols').append(c);return c});
+function draw(s){
+  const cn=s.hidden?null:s.counts;
+  $('title').textContent=s.title;$('tot').textContent=s.total;$('totw').textContent=word(s.total);
+  const max=cn?Math.max(...cn):0,done=!s.open&&cn&&s.total>0,win=done?s.teams.filter((_,i)=>cn[i]===max):[];
+  $('cta').textContent=s.open?'Сканируйте и голосуйте':done?'С наступающим Новым годом!':'Сканируйте QR-код';
+  $('status').textContent=done?(win.length>1?'Ничья: ':'Победитель: ')+win.join(', '):s.open?(s.hidden?'Голосование идёт. Результаты покажем в финале':'Голосование идёт'):s.total?'Голосование завершено. Результаты скоро':'Голосование скоро начнётся';
+  cols.forEach((c,i)=>{const n=cn?cn[i]:null;
+    c.querySelector('.flake').toggleAttribute('hidden',n!=null);c.querySelector('.n').textContent=n??'';c.querySelector('.n').hidden=c.querySelector('.p').hidden=n==null;c.querySelector('.p').textContent=n!=null&&s.total?Math.round(n/s.total*100)+'%':'\u00a0';
+    c.querySelector('h2').textContent=s.teams[i];c.querySelector('.box').style.height=(n==null?28:15+(max?n/max*31:0))+'vh';
+    c.classList.toggle('win',!!done&&n===max);c.classList.toggle('lost',!!done&&n<max)});
+}
+let key='',s=null,edit=false,filled=false,seq=0,armed=0,idle=0,shown='';
+try{key=decodeURIComponent(location.hash.slice(1))||localStorage.golosKey||''}catch{}
+if(location.hash)history.replaceState(null,'','/');
+async function api(b){const my=++seq;
+  try{const r=await fetch('/api/admin',{method:b?'POST':'GET',headers:{'x-key':encodeURIComponent(key)},body:b&&JSON.stringify(b)});
+    if(r.status===401){$('lerr').hidden=!key;key='';s=null;try{localStorage.removeItem('golosKey')}catch{}render();return}
+    if(!r.ok)throw 0;const j=await r.json();$('net').hidden=true;if(my!==seq)return true;try{localStorage.golosKey=key}catch{}s=j;render();return true}
+  catch{$('net').hidden=false}}
+function render(){
+  const setup=!s||edit||(!s.open&&!s.total);
+  $('setup').hidden=!setup;$('stage').hidden=setup;$('login').hidden=!!s;$('form').hidden=!s;document.body.classList.toggle('live',!setup);
+  if(!s){$('bar').hidden=true;return}
+  if(setup){$('bar').hidden=true;shown='';if(!filled){filled=true;$('t').value=s.title;$('livec').checked=edit&&!s.hidden;
+      $('inputs').replaceChildren(...s.teams.map((t,i)=>{const l=document.createElement('label'),n=document.createElement('input');n.id='team'+i;n.maxLength=40;n.autocomplete='off';n.value=t==='Команда '+(i+1)?'':t;l.append('Команда '+(i+1),n);return l}))}
+    $('fh').textContent=edit?'Изменить названия':'Кто сегодня выступает?';$('start').textContent=edit?'Сохранить и вернуться':'Запустить голосование';$('hint').hidden=edit;$('livec').parentNode.hidden=edit;return}
+  filled=false;draw(s);bar();
+}
+const full=()=>{try{document.documentElement.requestFullscreen?.()?.catch(()=>{})}catch{}};
+function bar(){
+  const k=[s.open,s.hidden,!!armed,!!document.fullscreenElement].join();if(k===shown)return;shown=k;
+  const mk=(t,f,go)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;if(go)b.className='go';return b};
+  const res=mk(s.hidden?'Показать результаты':'Скрыть результаты',()=>api({hidden:!s.hidden}),!s.open&&s.hidden);
+  const again=mk(armed?'Точно? Голоса удалятся':'Новое голосование',()=>{if(!armed){armed=setTimeout(()=>{armed=0;bar()},4000);bar();return}clearTimeout(armed);armed=0;api({reset:true})});
+  $('bar').replaceChildren(...(s.open?[mk('Остановить голосование',()=>api({open:false}),1),...(s.hidden?[]:[res])]:[res,mk('Продолжить',()=>api({open:true})),again]),mk('Названия',()=>{edit=true;filled=false;render()}),...(document.fullscreenElement?[]:[mk('Во весь экран',full)]));
+  $('bar').hidden=false;wake();
+}
+function wake(){$('bar').classList.remove('idle');document.body.classList.remove('quiet');clearTimeout(idle);idle=setTimeout(()=>{if($('stage').hidden)return;if($('bar').contains(document.activeElement))document.activeElement.blur();$('bar').classList.add('idle');document.body.classList.add('quiet')},4000)}
+for(const e of['pointermove','pointerdown','keydown'])addEventListener(e,wake);
+document.addEventListener('fullscreenchange',()=>{if(s&&!$('stage').hidden)bar()});
+$('login').onsubmit=e=>{e.preventDefault();key=$('key').value.trim();$('key').value='';if(key)api()};
+$('form').onsubmit=async e=>{e.preventDefault();const v=s.teams.map((_,i)=>$('team'+i).value.trim()),x=v.findIndex(a=>!a),bad=m=>{$('ferr').hidden=!m;$('ferr').textContent=m};
+  if(x>=0){bad('Впишите название команды '+(x+1)+'.');$('team'+x).focus();return}
+  if(new Set(v.map(a=>a.toLowerCase())).size<v.length)return bad('Названия команд должны отличаться.');bad('');
+  const n={title:$('t').value,teams:v};if(edit){edit=false;if(!await api(n))edit=true;return}
+  full();await api({...n,open:true,hidden:!$('livec').checked})};
+(async function poll(){if(key)await api();else if(!s)render();setTimeout(poll,1000)})();
+</script></body></html>

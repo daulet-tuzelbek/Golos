@@ -1,5 +1,5 @@
 // Зимний вечер в горах: общий фон для экрана зала и телефона
-if (!document.body.classList.contains('calm')) {
+{
   const wide = innerWidth > innerHeight, W = wide ? 1600 : 700, H = wide ? 900 : 1400;
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   // Хребет: вершины со светлым левым и теневым правым склоном
@@ -21,10 +21,4 @@ if (!document.body.classList.contains('calm')) {
     `<svg id="sky" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMinYMax slice" aria-hidden="true"><defs><linearGradient id="s" x2="0" y2="1"><stop offset="0" stop-color="#00343a"/><stop offset=".45" stop-color="#007a80"/><stop offset=".8" stop-color="#2dccd3"/><stop offset="1" stop-color="#a5eaec"/></linearGradient>${rg('c', '#7df0f2', '#2dccd3', '#006a70')}${rg('w', '#fff', '#d3f3f4', '#6fbcc0')}${rg('g', '#fff0b0', '#ffca00', '#b98300')}</defs>` +
     `<rect width="${W}" height="${H}" fill="url(#s)"/>${stars}${ridge(H * .86, H * .36, wide ? 5 : 2, '#0b979d', '#2fb0b5')}${ridge(H * .95, H * .24, wide ? 7 : 3, '#5cc9cd', '#d9f7f8')}${trees}<path d="M0 ${H * .9}Q${W * .25} ${H * .87} ${W * .55} ${H * .9}T${W} ${H * .885}V${H}H0Z" fill="#effbfb"/>${balls}</svg>` +
     `<div id="snow" aria-hidden="true">${Array.from({ length: wide ? 40 : 18 }, (_, i) => { const z = 2 + (i * 7) % 5; return `<i style="left:${(i * 61.8) % 100}%;width:${z}px;height:${z}px;opacity:${.35 + z * .08};animation-duration:${12 + (i * 5) % 12}s;animation-delay:${-(i * 3.7) % 24}s"></i>`; }).join('')}</div>`);
-}
-// Логотип загружает ведущий на пульте; до этого стоит логотип Green SM из public/logo.png
-function showLogo(box, v) {
-  if (box.dataset.v === String(v)) return;
-  box.dataset.v = v;
-  const i = new Image(); i.alt = 'Green SM'; i.src = '/logo?' + v; box.replaceChildren(i);
 }
