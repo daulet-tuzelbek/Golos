@@ -25,7 +25,7 @@ for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { flush(); proces
 
 const counts = () => { const c = s.teams.map(() => 0); for (const t of Object.values(s.votes)) c[t]++; return c; };
 const view = (admin) => ({
-  title: s.title, logo: s.logo && s.logoV, teams: s.teams, open: s.open, hidden: s.hidden, round: s.round,
+  title: s.title, logo: s.logo ? s.logoV : 'green-sm', teams: s.teams, open: s.open, hidden: s.hidden, round: s.round,
   total: Object.keys(s.votes).length, counts: admin || !s.hidden ? counts() : null,
 });
 const isAdmin = (req) => {
@@ -68,9 +68,9 @@ http.createServer(async (req, res) => {
       res.writeHead(200, h);
       return res.end(fs.readFileSync(path.join(__dirname, 'public', files[p])));
     }
-    if (p === '/logo' && req.method === 'GET' && s.logo) {
-      res.writeHead(200, { 'content-type': s.logo, 'cache-control': 'max-age=3600', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox" });
-      return res.end(fs.readFileSync(LOGO));
+    if (p === '/logo' && req.method === 'GET') {
+      res.writeHead(200, { 'content-type': s.logo || 'image/png', 'cache-control': 'max-age=3600', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox" });
+      return res.end(fs.readFileSync(s.logo ? LOGO : path.join(__dirname, 'public', 'logo.png')));
     }
     if (p === '/api/logo' && req.method === 'POST') {
       if (!isAdmin(req)) return json(res, 401, { error: 'Неверный ключ.' });

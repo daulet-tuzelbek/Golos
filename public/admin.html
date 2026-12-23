@@ -17,7 +17,7 @@ a{color:inherit;font-weight:600}
 <section><h2>1. Впишите команды</h2><label>Название конкурса<input id="t" maxlength="60"></label><div id="inputs"></div><button class="sec" id="save">Сохранить названия</button></section>
 <section><h2>2. Запустите голосование</h2><p id="st" role="status"></p><button class="main" id="open"></button><a href="/screen" target="_blank" rel="noopener">Открыть экран для зала</a></section>
 <section><h2>3. Покажите результаты</h2><ul id="list"></ul><button class="sec" id="hide"></button></section>
-<section><h2>Логотип</h2><p>PNG или SVG до 2 МБ, лучше с прозрачным фоном. Он стоит на белой подложке.</p><div class="logo" id="logo">Green SM</div><label>Выбрать файл<input id="file" type="file" accept="image/png,image/svg+xml,image/jpeg,image/webp"></label></section>
+<section><h2>Логотип</h2><p>Уже стоит. Можно заменить: PNG или SVG до 2 МБ.</p><div class="logo" id="logo">Green SM</div><label>Выбрать файл<input id="file" type="file" accept="image/png,image/svg+xml,image/jpeg,image/webp"></label></section>
 <section><h2>Начать заново</h2><p>Удалит все голоса и закроет голосование. Сделайте это после репетиции.</p><button class="sec" id="reset">Обнулить голоса</button></section>
 </div></main>
 <script src="/scene.js"></script><script>
@@ -32,7 +32,7 @@ async function api(b,url='/api/admin',raw){const my=++seq;
     const j=await r.json();if(!r.ok){fail(j.error);return}if(my!==seq)return true;try{sessionStorage.k=key}catch{}fail('');const first=!s;s=j;draw(first);return true}
   catch{fail('Нет связи с сервером. Пробуем снова…',true)}}
 function draw(first){
-  $('login').hidden=true;$('app').hidden=false;showLogo($('logo'),s.logo||0);
+  $('login').hidden=true;$('app').hidden=false;showLogo($('logo'),s.logo);
   $('st').textContent=s.open?'Голосование идёт. Проголосовали: '+s.total:s.total?'Голосование остановлено. Голосов: '+s.total:'Ещё не запущено.';
   $('open').textContent=s.open?'Остановить голосование':s.total?'Продолжить голосование':'Запустить голосование';$('hide').textContent=s.hidden?'Показать результаты на экране':'Скрыть результаты на экране';
   $('list').replaceChildren(...s.teams.map((t,i)=>{const l=document.createElement('li'),b=document.createElement('b');b.textContent=s.counts[i];l.append(t,b);return l}));

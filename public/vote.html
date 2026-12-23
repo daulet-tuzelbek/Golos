@@ -19,7 +19,7 @@ h1{font-size:clamp(32px,9.6vw,44px);margin-top:44px}
 <script src="/scene.js"></script><script>
 const $=id=>document.getElementById(id);let st=null,busy=false,err='';
 function draw(){
-  $('title').textContent=st.title;showLogo($('logo'),st.logo||0);const box=$('teams');
+  $('title').textContent=st.title;showLogo($('logo'),st.logo);const box=$('teams');
   while(box.children.length<st.teams.length){const i=box.children.length,b=document.createElement('button');b.append(document.createElement('span'),document.createElement('i'));b.onclick=()=>vote(i);box.append(b)}
   [...box.children].forEach((b,i)=>{b.firstChild.textContent=st.teams[i];b.setAttribute('aria-pressed',st.mine===i);b.disabled=!st.open||busy});
   box.className=(st.mine!=null?'voted ':'')+(st.open?'':'closed');

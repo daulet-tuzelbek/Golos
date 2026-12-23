@@ -19,7 +19,7 @@ h1{font-size:clamp(32px,4.4vw,92px);max-width:44vw}
 .win .box{background:#fff}
 aside{align-self:center;background:#fff;color:var(--ink);border-radius:2.2vw;display:flex;flex-direction:column;align-items:center;gap:2vh;padding:4vh 2vw 3.4vh;text-align:center;box-shadow:0 30px 80px #00343a55}
 aside h2{font-size:clamp(18px,1.75vw,38px)}
-aside .logo{font-size:2.1vw}aside .logo img{height:7vh;max-width:18vw}
+aside .logo{font-size:2.1vw}aside .logo img{height:auto;width:15vw;max-height:9vh}
 #qr{width:min(21vw,46vh)}#qr svg{width:100%;height:auto;display:block}#qr path{fill:var(--ink)}
 #url{font-size:clamp(12px,1.05vw,24px);overflow-wrap:anywhere}
 #cnt{display:flex;align-items:baseline;gap:.6vw;font-size:clamp(14px,1.3vw,28px)}
@@ -36,10 +36,10 @@ const q=qrcode(0,'M');q.addData(location.origin+'/');q.make();$('qr').innerHTML=
 $('url').textContent=/^(localhost|127\.)/.test(location.hostname)?'Откройте экран по публичному адресу: с localhost телефоны не зайдут':location.host;
 $('fs').onclick=()=>document.documentElement.requestFullscreen().catch(()=>{});
 const word=n=>{const a=n%10,b=n%100;return a===1&&b!==11?'голос':a>1&&a<5&&(b<12||b>14)?'голоса':'голосов'};
-const flake=`<svg class="flake" viewBox="-50 -50 100 100" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" aria-hidden="true">${[0,60,120,180,240,300].map(a=>`<path transform="rotate(${a})" d="M0 0V-44M0 -18L-10 -28M0 -18L10 -28M0 -31L-8 -39M0 -31L8 -39"/>`).join('')}</svg>`,star='<svg class="star" viewBox="-20 -20 40 40" aria-hidden="true"><path d="M0 -20Q2.5 -2.5 20 0Q2.5 2.5 0 20Q-2.5 2.5 -20 0Q-2.5 -2.5 0 -20Z" fill="#ffdf9a"/></svg>';
+const flake=`<svg class="flake" viewBox="-50 -50 100 100" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" aria-hidden="true">${[0,60,120,180,240,300].map(a=>`<path transform="rotate(${a})" d="M0 0V-44M0 -18L-10 -28M0 -18L10 -28M0 -31L-8 -39M0 -31L8 -39"/>`).join('')}</svg>`,star='<svg class="star" viewBox="-20 -20 40 40" aria-hidden="true"><path d="M0 -20Q2.5 -2.5 20 0Q2.5 2.5 0 20Q-2.5 2.5 -20 0Q-2.5 -2.5 0 -20Z" fill="#ffca00"/></svg>';
 const cols=[0,1,2,3].map(i=>{const c=document.createElement('div');c.className='col';c.innerHTML=star+flake+'<div class="n big"></div><div class="p"></div><div class="box"><h2></h2></div>';$('cols').append(c);return c});
 function draw(s){
-  $('title').textContent=s.title;showLogo($('logo'),s.logo||0);$('tot').textContent=s.total;$('totw').textContent=word(s.total);
+  $('title').textContent=s.title;showLogo($('logo'),s.logo);$('tot').textContent=s.total;$('totw').textContent=word(s.total);
   const max=s.counts?Math.max(...s.counts):0,done=!s.open&&s.counts&&s.total>0,win=done?s.teams.filter((_,i)=>s.counts[i]===max):[];
   $('cta').textContent=s.open?'Сканируйте и голосуйте':done?'С наступающим Новым годом!':'Сканируйте QR-код';
   $('status').textContent=done?(win.length>1?'Ничья: ':'Победитель: ')+win.join(', '):s.open?(s.hidden?'Голосование идёт. Результаты покажем в финале':'Голосование идёт'):s.total?'Голосование завершено. Результаты скоро':'Голосование скоро начнётся';
