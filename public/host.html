@@ -54,7 +54,7 @@ label{display:grid;gap:4px;font-size:15px}
 const $=id=>document.getElementById(id);
 const local=/^(localhost|127\.)/.test(location.hostname),voteUrl=location.origin+'/vote';
 const q=qrcode(0,'M');q.addData(voteUrl);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:8,scalable:true});
-$('url').textContent=local?'С localhost телефоны не зайдут: откройте сайт по публичному адресу':location.host+'/vote';
+$('url').hidden=!local;$('url').textContent='С localhost телефоны не зайдут: откройте сайт по публичному адресу';
 const word=n=>{const a=n%10,b=n%100;return a===1&&b!==11?'голос':a>1&&a<5&&(b<12||b>14)?'голоса':'голосов'};
 const flake=`<svg class="flake" viewBox="-50 -50 100 100" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" aria-hidden="true">${[0,60,120,180,240,300].map(a=>`<path transform="rotate(${a})" d="M0 0V-44M0 -18L-10 -28M0 -18L10 -28M0 -31L-8 -39M0 -31L8 -39"/>`).join('')}</svg>`,star='<svg class="star" viewBox="-20 -20 40 40" aria-hidden="true"><path d="M0 -20Q2.5 -2.5 20 0Q2.5 2.5 0 20Q-2.5 2.5 -20 0Q-2.5 -2.5 0 -20Z" fill="#ffca00"/></svg>';
 const cols=[0,1,2,3].map(i=>{const c=document.createElement('div');c.className='col';c.innerHTML=star+flake+'<div class="n big"></div><div class="p"></div><div class="box"><h2></h2></div>';$('cols').append(c);return c});
