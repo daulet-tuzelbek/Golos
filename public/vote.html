@@ -12,6 +12,7 @@ h1{font-size:clamp(32px,9.6vw,44px);margin-top:44px}
 #teams i{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid #8cc9cc}
 #teams button[aria-pressed=true]{background:var(--ink);color:#fff}
 #teams button[aria-pressed=true] i{border-color:var(--brand);background:var(--brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M8 14.5l4 4 8-9' fill='none' stroke='%2300343a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#teams.many{grid-auto-rows:minmax(60px,auto);gap:9px}#teams.many button{padding:9px 18px;border-radius:18px;font-size:18px}
 #teams.closed button:not([aria-pressed=true]){background:#c5e6e8;box-shadow:none}
 #anon{font-size:14px;margin-top:auto;color:var(--ink);text-align:center;font-weight:600}
 </style>
@@ -20,9 +21,10 @@ h1{font-size:clamp(32px,9.6vw,44px);margin-top:44px}
 const $=id=>document.getElementById(id);let st=null,busy=false,err='';
 function draw(){
   $('title').textContent=st.title;const box=$('teams');
-  while(box.children.length<st.teams.length){const i=box.children.length,b=document.createElement('button');b.append(document.createElement('span'),document.createElement('i'));b.onclick=()=>vote(i);box.append(b)}
-  [...box.children].forEach((b,i)=>{b.firstChild.textContent=st.teams[i];b.setAttribute('aria-pressed',st.mine===i);b.disabled=!st.open||busy});
-  box.className=(st.mine!=null?'voted ':'')+(st.open?'':'closed');
+  const ids=st.teams.map(t=>t.id).join();
+  if(box.dataset.ids!==ids){box.dataset.ids=ids;box.replaceChildren(...st.teams.map(t=>{const b=document.createElement('button');b.append(document.createElement('span'),document.createElement('i'));b.onclick=()=>vote(t.id);return b}))}
+  [...box.children].forEach((b,i)=>{b.firstChild.textContent=st.teams[i].name;b.setAttribute('aria-pressed',st.mine===st.teams[i].id);b.disabled=!st.open||busy});
+  box.className=(st.mine!=null?'voted ':'')+(st.open?'':'closed ')+(st.teams.length>5?'many':'');
   $('msg').textContent=err||(st.open?(st.mine!=null?'Голос принят! Пока голосование открыто, можно передумать: просто нажмите на другую команду.':'Выберите одну команду.'):(st.mine!=null?'Голосование закрыто, ваш голос учтён. Смотрите на экран.':'Голосование сейчас закрыто. Не закрывайте страницу: кнопки включатся сами.'));
 }
 async function vote(team){
