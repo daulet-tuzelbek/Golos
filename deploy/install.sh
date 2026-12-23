@@ -3,6 +3,7 @@
 # curl -fsSL https://raw.githubusercontent.com/daulet-tuzelbek/golos/main/deploy/install.sh | sudo bash
 # Свой домен: ... | sudo DOMAIN=vote.example.com bash
 set -euo pipefail
+{ # весь скрипт читается целиком до запуска
 [ "$(id -u)" = 0 ] || { echo "Запустите через sudo"; exit 1; }
 REPO=${REPO:-https://github.com/daulet-tuzelbek/golos.git}
 APP=/srv/golos; DATA=/var/lib/golos; PORT=3010
@@ -60,3 +61,4 @@ ln -sf "$SITE" /etc/nginx/sites-enabled/golos; nginx -t; systemctl reload nginx
 sleep 1; curl -fsS "https://$DOMAIN/api/state" >/dev/null
 . /etc/golos.env
 echo; echo "Готово!"; echo "Гости:   https://$DOMAIN/"; echo "Экран:   https://$DOMAIN/screen"; echo "Пульт:   https://$DOMAIN/admin#$ADMIN_KEY  (ссылку никому не показывайте)"
+exit 0; }
