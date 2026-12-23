@@ -19,9 +19,11 @@ function flush() {
   fs.writeFileSync(FILE + '.tmp', JSON.stringify(s), { mode: 0o600 });
   fs.renameSync(FILE + '.tmp', FILE);
 }
-const save = () => { timer ??= setTimeout(flush, 200); };
-flush();
-for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { flush(); process.exit(0); });
+// Если диск заполнен, голоса живут в памяти, а запись повторяется каждые 5 секунд
+const tryFlush = () => { try { flush(); } catch (e) { console.error('Не удалось сохранить:', e.code); timer = setTimeout(tryFlush, 5000); } };
+const save = () => { timer ??= setTimeout(tryFlush, 200); };
+tryFlush();
+for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { tryFlush(); process.exit(0); });
 
 const counts = () => { const c = s.teams.map(() => 0); for (const t of Object.values(s.votes)) c[t]++; return c; };
 const view = (admin) => ({
