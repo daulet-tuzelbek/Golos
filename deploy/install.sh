@@ -46,7 +46,7 @@ if [ ! -f "$CERT/fullchain.pem" ]; then
   echo "server { listen 80; server_name $DOMAIN;
 $(proxy)
 }" > "$SITE"
-  ln -sf "$SITE" /etc/nginx/sites-enabled/golos; nginx -t; systemctl reload nginx; mkdir -p /var/www/html
+  ln -sf "$SITE" /etc/nginx/sites-enabled/golos; nginx -t; systemctl reload nginx; sleep 2; mkdir -p /var/www/html
   certbot certonly --webroot -w /var/www/html -d "$DOMAIN" --non-interactive --agree-tos --register-unsafely-without-email --deploy-hook 'systemctl reload nginx'
 fi
 echo "server { listen 80; server_name $DOMAIN; access_log off;
@@ -58,7 +58,7 @@ server { listen 443 ssl; server_name $DOMAIN;
 $(proxy)
 }" > "$SITE"
 ln -sf "$SITE" /etc/nginx/sites-enabled/golos; nginx -t; systemctl reload nginx
-sleep 1; curl -fsS "https://$DOMAIN/api/state" >/dev/null
+sleep 2; curl -fsS "https://$DOMAIN/api/state" >/dev/null
 . /etc/golos.env
 echo; echo "Готово!"; echo "Гости:   https://$DOMAIN/"; echo "Экран:   https://$DOMAIN/screen"; echo "Пульт:   https://$DOMAIN/admin#$ADMIN_KEY  (ссылку никому не показывайте)"
 exit 0; }
