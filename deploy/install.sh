@@ -7,12 +7,17 @@ set -euo pipefail
 [ "$(id -u)" = 0 ] || { echo "Запустите через sudo"; exit 1; }
 REPO=${REPO:-https://github.com/daulet-tuzelbek/golos.git}
 APP=/srv/golos; DATA=/var/lib/golos; PORT=3010
+mkdir -p /srv
 IP=$(curl -fsS -m 3 -H 'Metadata-Flavor: Google' http://metadata.google.internal/computeMetadata/v1/instance/network-interfaces/0/access-configs/0/external-ip 2>/dev/null || curl -fsS https://api.ipify.org)
 DOMAIN=${DOMAIN:-golos.$(echo "$IP" | tr . -).sslip.io}
 export DEBIAN_FRONTEND=noninteractive
 if command -v ss >/dev/null && ss -ltnp | grep -E ':(80|443) ' | grep -qv nginx; then echo "Порт 80 или 443 занят не nginx. Ничего не меняю."; exit 1; fi
-apt-get update -q; apt-get install -yq nginx certbot git curl ca-certificates openssl
-if ! node -v 2>/dev/null | grep -qE '^v(1[89]|[2-9][0-9])'; then curl -fsSL https://deb.nodesource.com/setup_22.x | bash -; apt-get install -yq nodejs; fi
+FREE=$(df -Pm /srv | awk 'NR==2{print $4}')
+if [ "$FREE" -lt 100 ]; then echo "На диске свободно только $FREE МБ, нужно хотя бы 100. Освободите место и запустите снова. Ничего не меняю."; exit 1; fi
+MISS=""; for c in nginx certbot git curl openssl; do command -v $c >/dev/null || MISS="$MISS $c"; done
+APT="apt-get -o DPkg::Lock::Timeout=300"
+if [ -n "$MISS" ]; then echo "Доустанавливаю:$MISS"; $APT update -q; $APT install -yq $MISS ca-certificates; fi
+if ! node -v 2>/dev/null | grep -qE '^v(1[89]|[2-9][0-9])'; then curl -fsSL https://deb.nodesource.com/setup_22.x | bash -; $APT install -yq nodejs; fi
 id golos >/dev/null 2>&1 || useradd -r -s /usr/sbin/nologin golos
 install -d -o golos -m 700 "$DATA"
 if [ -d "$APP/.git" ]; then git -C "$APP" pull -q --ff-only; else git clone -q "$REPO" "$APP"; fi
