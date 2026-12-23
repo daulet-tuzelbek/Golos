@@ -1,0 +1,49 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Экран зала</title><link rel="stylesheet" href="/style.css">
+<style>
+body{overflow:hidden}
+main{height:100vh;display:grid;grid-template-columns:minmax(0,1fr) 29vw}
+#left{display:flex;flex-direction:column;padding:max(64px,8vh) 3vw 3.5vh}
+h1{font-size:clamp(30px,4vw,84px)}
+#status{font-size:clamp(17px,1.8vw,36px);font-weight:600;color:var(--gold);margin-top:.8vh}
+#cols{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.8vw}
+.col{display:flex;flex-direction:column;justify-content:flex-end;min-height:0;align-items:center}
+.n{font-size:clamp(28px,4vw,84px);line-height:1;font-variant-numeric:tabular-nums}
+.p{font-weight:600;font-size:clamp(14px,1.4vw,28px)}
+.bow{width:7vw;margin-bottom:-.7vw;position:relative;z-index:1}
+.box{position:relative;width:100%;flex:none;border-radius:.5vw;transition:height .9s cubic-bezier(.2,.8,.2,1);display:flex;align-items:flex-end;padding:1vw}
+.box::before{content:'';position:absolute;inset:0 auto 0 50%;width:1.8vw;margin-left:-.9vw;background:var(--r)}
+.box::after{content:'';position:absolute;inset:0 0 0 auto;width:14%;background:#0002;border-radius:0 .5vw .5vw 0}
+.box h2{position:relative;z-index:1;width:100%;background:#fff;color:var(--ink);border-radius:.5vw;padding:.7vw .5vw;text-align:center;font-size:clamp(13px,1.4vw,30px);overflow-wrap:anywhere;box-shadow:0 .2vw 0 #0003}
+.win .n{color:var(--gold)}
+aside{background:#fff;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;padding:9vh 2vw 3vh;text-align:center}
+aside h2{font-size:clamp(20px,2vw,42px)}
+aside .logo{padding:0;font-size:2.4vw}aside .logo img{height:8vh;max-width:20vw}
+#qr{width:min(23vw,48vh)}#qr svg{width:100%;height:auto;display:block}
+#url{font-weight:600;font-size:clamp(13px,1.2vw,26px);overflow-wrap:anywhere}
+#tot{font-size:clamp(28px,3.4vw,72px);color:var(--t0)}
+#fs{position:fixed;right:12px;bottom:8px;background:none;color:var(--ink);opacity:.6;font-size:14px;z-index:4}
+:fullscreen #fs{display:none}
+</style>
+<body><main><section id="left"><h1 id="title">Конкурс талантов</h1><p id="status" role="status"></p><div id="cols"></div></section>
+<aside><div class="logo" id="logo">Green SM</div><h2 id="cta">Сканируйте и голосуйте</h2><div id="qr"></div><p id="url"></p><div><div class="big" id="tot">0</div><p id="totw">голосов</p></div></aside></main>
+<button id="fs">Во весь экран</button>
+<script src="/scene.js"></script><script src="/qr.js"></script><script>
+const $=id=>document.getElementById(id);
+const q=qrcode(0,'M');q.addData(location.origin+'/');q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:8,scalable:true});
+$('url').textContent=/^(localhost|127\.)/.test(location.hostname)?'Откройте экран по публичному адресу: с localhost телефоны не зайдут':location.host;
+$('fs').onclick=()=>document.documentElement.requestFullscreen().catch(()=>{});
+const word=n=>{const a=n%10,b=n%100;return a===1&&b!==11?'голос':a>1&&a<5&&(b<12||b>14)?'голоса':'голосов'};
+const bow=c=>`<svg class="bow" viewBox="0 0 60 44" aria-hidden="true"><path d="M30 26C18 4 4 6 4 18s14 14 26 8C42 4 56 6 56 18S42 32 30 26Z" fill="${c}"/><path d="M30 26C22 14 12 11 11 18s10 9 19 8C38 14 48 11 49 18s-10 9-19 8Z" fill="#0002"/><path d="M28 26L14 43l10-1 6-12 6 12 10 1L32 26Z" fill="${c}"/><circle cx="30" cy="25" r="6" fill="${c}" stroke="#0003" stroke-width="2"/></svg>`;
+const cols=[0,1,2,3].map(i=>{const c=document.createElement('div');c.className='col';c.innerHTML=`<div class="n big"></div><div class="p"></div>${bow(`var(--r${i})`)}<div class="box" style="background:var(--t${i});--r:var(--r${i})"><h2></h2></div>`;$('cols').append(c);return c});
+function draw(s){
+  $('title').textContent=s.title;showLogo($('logo'),s.logo||0);$('tot').textContent=s.total;$('totw').textContent=word(s.total);
+  const max=s.counts?Math.max(...s.counts):0,done=!s.open&&s.counts&&s.total>0,win=done?s.teams.filter((_,i)=>s.counts[i]===max):[];
+  $('cta').textContent=s.open?'Сканируйте и голосуйте':done?'С наступающим Новым годом!':'Сканируйте QR-код';
+  $('status').textContent=done?(win.length>1?'Ничья: ':'Победитель: ')+win.join(', '):s.open?(s.hidden?'Голосование идёт. Подарки откроем в финале':'Голосование идёт'):s.total?'Голосование завершено. Результаты скоро':'Голосование скоро начнётся';
+  cols.forEach((c,i)=>{const n=s.counts?s.counts[i]:null;
+    c.querySelector('.n').textContent=n??'?';c.querySelector('.p').textContent=n!=null&&s.total?Math.round(n/s.total*100)+'%':'\u00a0';
+    c.querySelector('h2').textContent=s.teams[i];c.querySelector('.box').style.height=(n==null?32:14+(max?n/max*33:0))+'vh';
+    c.classList.toggle('win',!!done&&n===max)});
+}
+(async function poll(){try{draw(await(await fetch('/api/state')).json())}catch{}setTimeout(poll,1000)})();
+</script></body></html>
