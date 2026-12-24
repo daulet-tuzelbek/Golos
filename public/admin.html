@@ -1,0 +1,79 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#00363c"><meta name="robots" content="noindex"><title>Админ: счёт</title><link rel="stylesheet" href="/style.css"><link rel="icon" href="data:,">
+<style>
+main{max-width:560px;margin:auto;padding:max(18px,env(safe-area-inset-top)) 16px 24px}
+#login{background:#fff;color:var(--ink);border-radius:24px;padding:24px;display:grid;gap:14px;margin-top:10vh}
+#login h1{font-size:28px}#login label{display:grid;gap:4px;font-size:15px}
+#login input{width:100%;min-height:50px;border:1.5px solid #7fb4b8;border-radius:14px;padding:8px 14px;background:#fff}
+#login button,.go{background:var(--brand);color:var(--ink)}
+.err{color:#a3140a;font-weight:700}
+#top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#top h1{font-size:21px;line-height:1.25;padding-top:3px}
+#pill{flex:none;display:flex;align-items:center;gap:8px;border-radius:99px;padding:5px 13px;font-size:15px;font-weight:700;background:#0f5057}
+#pill::before{content:'';width:9px;height:9px;border-radius:50%;background:#9bbfc2}
+#pill.on{background:var(--brand);color:var(--ink)}#pill.on::before{background:var(--ink);animation:p 1.4s infinite alternate}
+@keyframes p{to{opacity:.25}}
+#sum{display:flex;align-items:baseline;gap:10px;margin-top:14px}
+#tot{font-size:68px;line-height:1;font-variant-numeric:tabular-nums}
+#lead{margin-top:4px;font-size:18px;font-weight:600}
+#list{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:9px}
+#list li{position:relative;overflow:hidden;min-height:60px;display:flex;align-items:center;gap:12px;padding:9px 16px;background:#fff;color:var(--ink);border-radius:16px}
+#list .fill{position:absolute;inset:0 auto 0 0;width:0;background:#a8e6e9;transition:width .7s}
+#list .top .fill{background:var(--gold)}
+#list b,#list strong,#list small{position:relative}
+#list b{flex:1;font-size:18px;line-height:1.2;overflow-wrap:anywhere}
+#list strong{font-size:25px;font-variant-numeric:tabular-nums}
+#list small{width:44px;text-align:right;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+#foot{position:sticky;bottom:0;z-index:3;display:grid;gap:9px;background:var(--night);margin:18px -16px 0;padding:12px 16px max(14px,env(safe-area-inset-bottom))}
+#foot p{font-size:15px;text-align:center}
+#foot button{width:100%;min-height:56px;font-size:18px}
+#foot .alt{background:#0f5057;color:#fff}#foot .sure{background:var(--gold);color:var(--ink)}
+#net{background:#fff;border-radius:12px;padding:10px 14px;margin-bottom:12px;position:sticky;top:8px;z-index:4}
+.stale #sum,.stale #lead,.stale #list{opacity:.5}
+</style>
+<body><main>
+<p id="net" class="err" role="alert" hidden>Нет связи. Счёт может быть устаревшим.</p>
+<form id="login" hidden><div class="logo"><img src="/logo.png" alt="Green SM"></div><h1>Вход для админа</h1><label for="key">Ключ<input id="key" type="password" autocomplete="off" autocapitalize="off"></label><p class="err" id="lerr" role="alert" hidden>Ключ не подошёл.</p><button>Войти</button></form>
+<div id="app" hidden>
+<div id="top"><h1 id="title"></h1><span id="pill" role="status"></span></div>
+<div id="sum"><span class="big" id="tot">0</span><span id="totw"></span></div>
+<p id="lead"></p><ol id="list"></ol>
+<div id="foot"><p id="scr"></p><button id="b1"></button><button id="b2"></button></div>
+</div></main>
+<script>
+const $=id=>document.getElementById(id);let key='',s=null,seq=0,sure='',sureT=0,misses=0,timer=0;const rows=new Map();
+try{key=decodeURIComponent(location.hash.slice(1))||localStorage.golosKey||''}catch{}
+if(location.hash)history.replaceState(null,'','/admin');
+const word=n=>{const a=n%10,b=n%100;return a===1&&b!==11?'голос':a>1&&a<5&&(b<12||b>14)?'голоса':'голосов'};
+const net=bad=>{$('net').hidden=!bad;document.body.classList.toggle('stale',bad)};
+async function api(b){const my=++seq;
+  try{const r=await fetch('/api/admin',{method:b?'POST':'GET',headers:{'x-key':encodeURIComponent(key)},body:b&&JSON.stringify(b),signal:AbortSignal.timeout?.(8000)});
+    if(r.status===401){$('lerr').hidden=!key;key='';s=null;try{localStorage.removeItem('golosKey')}catch{}net(false);draw();return}
+    if(!r.ok)throw 0;const j=await r.json();misses=0;net(false);if(my!==seq)return;try{localStorage.golosKey=key}catch{}s=j;draw()}
+  catch{if(b||++misses>1)net(true)}}
+function draw(){
+  $('login').hidden=!!s;$('app').hidden=!s;if(!s)return;
+  const {counts:c,teams,total,open,hidden}=s,idle=!open&&!total,max=Math.max(...c),order=teams.map((t,i)=>({...t,n:c[i]})).sort((a,b)=>b.n-a.n);
+  $('title').textContent=s.title;$('pill').textContent=open?'Идёт':idle?'Не начато':'Остановлено';$('pill').className=open?'on':'';
+  $('tot').textContent=total;$('totw').textContent=word(total);
+  const lead=order.filter(t=>t.n===max),gap=max-(order[1]?.n??0);
+  $('lead').textContent=idle?'Запустите голосование на главном экране, счёт появится здесь.':!total?'Ждём первые голоса.':lead.length>1?(open?'Поровну: ':'Ничья: ')+lead.map(t=>t.name).join(', '):`${open?'Лидер':'Победитель'}: ${lead[0].name}, отрыв ${gap} ${word(gap)}`;
+  // строки по убыванию голосов; при смене мест плавно переезжают
+  const was=new Map([...rows].map(([k,r])=>[k,r.offsetTop]));
+  for(const[k,r]of rows)if(!teams.some(t=>t.id===k)){r.remove();rows.delete(k)}
+  order.forEach((t,i)=>{let r=rows.get(t.id);
+    if(!r){r=document.createElement('li');for(const x of['i','b','strong','small'])r.append(document.createElement(x));r.firstChild.className='fill';rows.set(t.id,r)}
+    if($('list').children[i]!==r)$('list').insertBefore(r,$('list').children[i]||null);
+    r.children[0].style.width=(max?t.n/max*100:0)+'%';r.children[1].textContent=t.name;r.children[2].textContent=t.n;r.children[3].textContent=(total?Math.round(t.n/total*100):0)+'%';r.className=max&&t.n===max?'top':''});
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(const[k,r]of rows){const d=(was.get(k)??r.offsetTop)-r.offsetTop;if(d)r.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:400,easing:'ease-out'})}
+  $('foot').hidden=idle;$('scr').textContent=hidden?'На большом экране счёт скрыт, видите его только вы.':'Счёт виден всем на большом экране.';
+  const stop=['stop','Остановить голосование','Точно остановить?',{open:false}],show=['show','Показать счёт на экране','Точно показать всем?',{hidden:false}],hide=['hide','Скрыть счёт на экране','',{hidden:true}],go=['go','Продолжить голосование','Точно продолжить?',{open:true}];
+  const b=open?(hidden?[stop]:[stop,hide]):[hidden?show:hide,go];if(sure&&!b.some(x=>x[0]===sure))sure='';
+  ['b1','b2'].forEach((id,i)=>{const e=$(id),a=b[i];e.hidden=!a;if(!a)return;e.textContent=sure===a[0]?a[2]:a[1];e.className=sure===a[0]?'sure':i||a[0]==='hide'?'alt':'go';
+    e.onclick=()=>{clearTimeout(sureT);if(a[2]&&sure!==a[0]){sure=a[0];sureT=setTimeout(()=>{sure='';draw()},4000);draw();return}sure='';draw();api(a[3])}});
+}
+$('login').onsubmit=e=>{e.preventDefault();key=$('key').value.trim();$('key').value='';if(key)api()};
+async function poll(){clearTimeout(timer);if(key&&!document.hidden)await api();else if(!s)draw();clearTimeout(timer);timer=setTimeout(poll,1000)}
+// не даём телефону погаснуть, пока открыт счёт
+const awake=()=>navigator.wakeLock?.request('screen').catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){awake();poll()}});awake();poll();
+</script></body></html>

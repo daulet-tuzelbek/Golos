@@ -65,5 +65,5 @@ $(proxy)
 ln -sf "$SITE" /etc/nginx/sites-enabled/golos; nginx -t; systemctl reload nginx
 sleep 2; curl -fsS "https://$DOMAIN/api/state" >/dev/null
 . /etc/golos.env
-echo; echo "Готово!"; echo "Ссылка ведущего (никому не показывайте):"; echo "https://$DOMAIN/#$ADMIN_KEY"
+echo; echo "Готово!"; echo "Обе ссылки с ключом, никому не показывайте."; echo "Главный экран (компьютер):  https://$DOMAIN/#$ADMIN_KEY"; echo "Счёт для админа (телефон):  https://$DOMAIN/admin#$ADMIN_KEY"
 exit 0; }

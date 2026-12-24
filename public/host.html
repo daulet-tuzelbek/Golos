@@ -119,7 +119,7 @@ function bar(){
   const res=mk(s.hidden?'Показать результаты':'Скрыть результаты',()=>api({hidden:!s.hidden}),!s.open&&s.hidden);
   const again=mk(armed?'Точно? Голоса удалятся':'Новое голосование',()=>{if(!armed){armed=setTimeout(()=>{armed=0;bar()},4000);bar();return}clearTimeout(armed);armed=0;api({reset:true})});
   $('bar').replaceChildren(...(s.open?[mk('Остановить голосование',()=>api({open:false}),1),...(s.hidden?[]:[res])]:[res,mk('Продолжить',()=>api({open:true})),again]),mk('Команды',()=>{edit=true;filled=false;render()}),...(document.fullscreenElement?[]:[mk('Во весь экран',full)]));
-  $('bar').hidden=false;wake();
+  const first=$('bar').hidden;$('bar').hidden=false;if(first)wake();
 }
 function wake(){$('bar').classList.remove('idle');document.body.classList.remove('quiet');clearTimeout(idle);idle=setTimeout(()=>{if($('stage').hidden)return;if($('bar').contains(document.activeElement))document.activeElement.blur();$('bar').classList.add('idle');document.body.classList.add('quiet')},4000)}
 for(const e of['pointermove','pointerdown','keydown'])addEventListener(e,wake);

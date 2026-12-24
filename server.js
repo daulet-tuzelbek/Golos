@@ -40,7 +40,7 @@ const isAdmin = (req) => {
 const uid = (req) => /(?:^|;\s*)voter=([\w-]{22})(?:;|$)/.exec(req.headers.cookie || '')?.[1];
 
 const types = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', woff2: 'font/woff2', png: 'image/png' };
-const files = { '/': 'host.html', '/vote': 'vote.html', '/logo.png': 'logo.png', '/style.css': 'style.css', '/qr.js': 'qr.js', '/scene.js': 'scene.js', '/cyr.woff2': 'cyr.woff2', '/lat.woff2': 'lat.woff2' };
+const files = { '/': 'host.html', '/vote': 'vote.html', '/admin': 'admin.html', '/logo.png': 'logo.png', '/style.css': 'style.css', '/qr.js': 'qr.js', '/scene.js': 'scene.js', '/cyr.woff2': 'cyr.woff2', '/lat.woff2': 'lat.woff2' };
 function json(res, code, body) {
   res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
   res.end(JSON.stringify(body));
@@ -63,7 +63,7 @@ http.createServer(async (req, res) => {
       res.writeHead(200, h);
       return res.end(fs.readFileSync(path.join(__dirname, 'public', files[p])));
     }
-    if (p === '/admin' || p === '/screen') { res.writeHead(302, { location: '/' }); return res.end(); }
+    if (p === '/screen') { res.writeHead(302, { location: '/' }); return res.end(); }
     if (p === '/api/state' && req.method === 'GET') return json(res, 200, { ...view(false), mine: s.votes[id] ?? null });
     if (p === '/api/vote' && req.method === 'POST') {
       const { team, round } = await body(req);
@@ -99,5 +99,5 @@ http.createServer(async (req, res) => {
     json(res, 404, { error: 'Не найдено' });
   } catch { if (!res.headersSent) json(res, 400, { error: 'Неверный запрос' }); else res.end(); }
 }).listen(PORT, process.env.HOST || '0.0.0.0', () => {
-  console.log(`Ссылка ведущего: http://localhost:${PORT}/#${s.key}`);
+  console.log(`Ссылка ведущего: http://localhost:${PORT}/#${s.key}\nСчёт для админа: http://localhost:${PORT}/admin#${s.key}`);
 });
